@@ -492,14 +492,6 @@
         "linkLabel": "View CP Repository"
       },
       {
-        "tag": "Programmes",
-        "title": "GP FutureMakers 2026 & FutureNation Masterclasses",
-        "meta": "Certificate of Completion · Youth Tech & Career Development",
-        "description": "Participated in industry-facing technology, innovation, and professional readiness sessions alongside university engineering studies.",
-        "link": null,
-        "linkLabel": null
-      },
-      {
         "tag": "Arts & Culture",
         "title": "Participatory Arts Certification (PA) & Onkar Strinuta",
         "meta": "2× Participatory Arts Certified · Khulna University",
@@ -517,10 +509,10 @@
       }
     ]
   },
-  "customSections": [],
   "contact": {
     "eyebrow": "06 / Contact",
     "heading": "Let’s build something meaningful.",
     "subheading": "Whether you are hiring for software engineering internships, collaborating on an open-source or AI project, or want to talk technology, photography, or music—my inbox is open."
-  }
+  },
+  "customSections": []
 }
