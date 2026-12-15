@@ -17,9 +17,39 @@ const TABS = [
   { id: 'experience', label: 'Experience', section: 'experience' },
   { id: 'skills', label: 'Skills', section: 'skills' },
   { id: 'achievements', label: 'Highlights', section: 'achievements' },
+  { id: 'custom', label: '+ Sections', section: null },
   { id: 'contact', label: 'Contact & SEO', section: 'contact' },
   { id: 'publish', label: 'Publish Live', section: null },
 ];
+
+function slugify(text) {
+  const s = String(text || '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+  return s || `section-${Date.now().toString(36)}`;
+}
+
+function sanitizeFileName(name) {
+  const clean = String(name || 'file')
+    .toLowerCase()
+    .replace(/[^a-z0-9._-]+/g, '-')
+    .replace(/-+/g, '-')
+    .replace(/^-+|-+$/g, '');
+  return clean || 'file';
+}
+
+function ensureArrayAtPath(obj, path) {
+  const keys = path.split('.');
+  let cur = obj;
+  for (let i = 0; i < keys.length - 1; i++) {
+    if (cur[keys[i]] == null) cur[keys[i]] = {};
+    cur = cur[keys[i]];
+  }
+  const last = keys[keys.length - 1];
+  if (!Array.isArray(cur[last])) cur[last] = [];
+  return cur[last];
+}
 
 function getAtPath(obj, path) {
   return path.split('.').reduce((acc, k) => (acc == null ? undefined : acc[k]), obj);
@@ -99,6 +129,56 @@ function itemControls(listPath, index, total) {
   `;
 }
 
+function renderAttachmentsField(listPath, attachments) {
+  const list = Array.isArray(attachments) ? attachments : [];
+  return `
+    <div class="pt-2 mt-1 border-t border-white/10 space-y-2">
+      <div class="flex items-center justify-between gap-2">
+        <span class="cms-label">Images &amp; PDFs (${list.length})</span>
+        <label class="cms-add-btn cursor-pointer">
+          + Upload Images / PDFs
+          <input
+            type="file"
+            accept="image/*,application/pdf"
+            multiple
+            class="hidden"
+            data-upload-attachments="${esc(listPath)}"
+          />
+        </label>
+      </div>
+      ${
+        list.length
+          ? `<div class="space-y-1.5">
+              ${list
+                .map(
+                  (att, idx) => `
+                  <div class="flex items-center gap-2 p-1.5 rounded-md bg-[#111110] border border-white/10">
+                    ${
+                      att.type === 'image'
+                        ? `<img src="${esc(att.url)}" alt="" class="w-9 h-9 rounded object-cover shrink-0 border border-white/10" />`
+                        : `<span class="w-9 h-9 rounded flex items-center justify-center shrink-0 font-mono-meta text-[10px] font-semibold bg-[#d99b52]/15 text-[#d99b52] border border-[#d99b52]/30">PDF</span>`
+                    }
+                    <div class="flex-1 min-w-0">
+                      <input
+                        type="text"
+                        class="cms-input py-1 text-[11px]"
+                        data-path="${esc(listPath)}.${idx}.caption"
+                        value="${esc(att.caption || '')}"
+                        placeholder="${esc(att.name || 'Caption or label...')}"
+                      />
+                    </div>
+                    ${itemControls(listPath, idx, list.length)}
+                  </div>
+                `
+                )
+                .join('')}
+            </div>`
+          : ''
+      }
+    </div>
+  `;
+}
+
 export function openCmsEditor({ getData, getPublishedData, onUpdate, onClose }) {
   const existing = document.getElementById('cms-panel-root');
   if (existing) {
@@ -107,6 +187,7 @@ export function openCmsEditor({ getData, getPublishedData, onUpdate, onClose }) 
   }
 
   let draft = structuredClone(getData());
+  if (!Array.isArray(draft.customSections)) draft.customSections = [];
   let activeTab = 'profile';
   let mobilePreview = false;
   let statusMsg = '';
@@ -117,6 +198,7 @@ export function openCmsEditor({ getData, getPublishedData, onUpdate, onClose }) 
     resumeBase64: null,
     portraitName: '',
     resumeName: '',
+    files: {},
   };
 
   let renderTimer = null;
@@ -284,6 +366,10 @@ export function openCmsEditor({ getData, getPublishedData, onUpdate, onClose }) 
               )
               .join('')}
           </div>
+          <div class="cms-group">
+            <h3 class="cms-group-title">About Gallery &amp; PDFs</h3>
+            ${renderAttachmentsField('about.attachments', d.about.attachments)}
+          </div>
         </div>
       `;
     }
@@ -355,6 +441,7 @@ export function openCmsEditor({ getData, getPublishedData, onUpdate, onClose }) 
                       ${fieldInput({ label: 'GitHub Repo URL', path: `projects.items.${i}.repo`, value: p.repo || '' })}
                       ${fieldInput({ label: 'Live Demo URL (optional)', path: `projects.items.${i}.demo`, value: p.demo || '' })}
                     </div>
+                    ${renderAttachmentsField(`projects.items.${i}.attachments`, p.attachments)}
                   </div>
                 </details>
               `
@@ -399,6 +486,7 @@ export function openCmsEditor({ getData, getPublishedData, onUpdate, onClose }) 
                     </div>
                     ${fieldTextarea({ label: 'Description', path: `experience.items.${i}.description`, value: item.description, rows: 3 })}
                     ${fieldTextarea({ label: 'Tags (comma-separated)', path: `experience.items.${i}.tags`, value: item.tags, mode: 'csv', rows: 1 })}
+                    ${renderAttachmentsField(`experience.items.${i}.attachments`, item.attachments)}
                   </div>
                 </details>
               `
@@ -442,6 +530,10 @@ export function openCmsEditor({ getData, getPublishedData, onUpdate, onClose }) 
               )
               .join('')}
           </div>
+          <div class="cms-group">
+            <h3 class="cms-group-title">Skills Certificates &amp; Media</h3>
+            ${renderAttachmentsField('skills.attachments', d.skills.attachments)}
+          </div>
         </div>
       `;
     }
@@ -479,11 +571,101 @@ export function openCmsEditor({ getData, getPublishedData, onUpdate, onClose }) 
                       ${fieldInput({ label: 'Link URL (optional)', path: `achievements.items.${i}.link`, value: item.link || '' })}
                       ${fieldInput({ label: 'Link Label', path: `achievements.items.${i}.linkLabel`, value: item.linkLabel || '' })}
                     </div>
+                    ${renderAttachmentsField(`achievements.items.${i}.attachments`, item.attachments)}
                   </div>
                 </details>
               `
               )
               .join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    if (activeTab === 'custom') {
+      const sections = Array.isArray(d.customSections) ? d.customSections : [];
+      return `
+        <div class="cms-stack">
+          <div class="cms-group">
+            <div class="flex items-center justify-between mb-1">
+              <h3 class="cms-group-title m-0">Custom Sections (${sections.length})</h3>
+              <button type="button" class="cms-add-btn" data-action="add-custom-section">+ Add Section</button>
+            </div>
+            <p class="cms-hint">
+              Create unlimited extra sections (Photography, Writing, Publications, Research Lab, etc.) with images and PDFs. They appear right before Contact.
+            </p>
+            ${
+              sections.length === 0
+                ? `<div class="cms-card text-center py-5"><p class="cms-hint">No custom sections yet. Click <strong>+ Add Section</strong> above to create one.</p></div>`
+                : sections
+                    .map(
+                      (sec, sIdx) => `
+                      <details class="cms-card" open>
+                        <summary class="cms-summary">
+                          <span class="cms-card-title truncate">${esc(sec.heading || `Section ${sIdx + 1}`)}</span>
+                          ${itemControls('customSections', sIdx, sections.length)}
+                        </summary>
+                        <div class="pt-3 space-y-2.5">
+                          <div class="cms-grid-2">
+                            ${fieldInput({ label: 'Eyebrow', path: `customSections.${sIdx}.eyebrow`, value: sec.eyebrow })}
+                            ${fieldInput({ label: 'Nav Label', path: `customSections.${sIdx}.navLabel`, value: sec.navLabel || '' })}
+                          </div>
+                          ${fieldInput({ label: 'Section Heading', path: `customSections.${sIdx}.heading`, value: sec.heading })}
+                          ${fieldTextarea({ label: 'Subheading (optional)', path: `customSections.${sIdx}.subheading`, value: sec.subheading || '', rows: 2 })}
+                          <div class="cms-grid-2 items-end">
+                            <label class="cms-field">
+                              <span class="cms-label">Layout Style</span>
+                              <select class="cms-input" data-path="customSections.${sIdx}.layout">
+                                <option value="cards" ${sec.layout === 'cards' ? 'selected' : ''}>Card Grid</option>
+                                <option value="list" ${sec.layout === 'list' ? 'selected' : ''}>Timeline / List</option>
+                                <option value="prose" ${sec.layout === 'prose' ? 'selected' : ''}>Long-form Prose</option>
+                              </select>
+                            </label>
+                            <label class="flex items-center gap-2 text-xs text-[#d6d2cc] pb-2 cursor-pointer">
+                              <input type="checkbox" data-checkbox-path="customSections.${sIdx}.showInNav" ${sec.showInNav ? 'checked' : ''} />
+                              <span>Show in Navbar</span>
+                            </label>
+                          </div>
+
+                          ${renderAttachmentsField(`customSections.${sIdx}.attachments`, sec.attachments)}
+
+                          <div class="pt-2 mt-2 border-t border-white/10 space-y-2">
+                            <div class="flex items-center justify-between">
+                              <span class="cms-label">Items (${(sec.items || []).length})</span>
+                              <button type="button" class="cms-add-btn" data-action="add-custom-item" data-section-index="${sIdx}">+ Add Item</button>
+                            </div>
+                            ${(sec.items || [])
+                              .map(
+                                (item, iIdx) => `
+                                <details class="p-2.5 rounded-lg bg-[#121210] border border-white/10" ${iIdx === 0 ? 'open' : ''}>
+                                  <summary class="cms-summary">
+                                    <span class="text-xs font-medium text-[#f3efea] truncate">${esc(item.title || `Item ${iIdx + 1}`)}</span>
+                                    ${itemControls(`customSections.${sIdx}.items`, iIdx, sec.items.length)}
+                                  </summary>
+                                  <div class="pt-2.5 space-y-2">
+                                    <div class="cms-grid-2">
+                                      ${fieldInput({ label: 'Tag', path: `customSections.${sIdx}.items.${iIdx}.tag`, value: item.tag || '' })}
+                                      ${fieldInput({ label: 'Meta / Date', path: `customSections.${sIdx}.items.${iIdx}.meta`, value: item.meta || '' })}
+                                    </div>
+                                    ${fieldInput({ label: 'Title', path: `customSections.${sIdx}.items.${iIdx}.title`, value: item.title || '' })}
+                                    ${fieldTextarea({ label: 'Description / Body', path: `customSections.${sIdx}.items.${iIdx}.description`, value: item.description || '', rows: 3 })}
+                                    <div class="cms-grid-2">
+                                      ${fieldInput({ label: 'Link URL (optional)', path: `customSections.${sIdx}.items.${iIdx}.link`, value: item.link || '' })}
+                                      ${fieldInput({ label: 'Link Label', path: `customSections.${sIdx}.items.${iIdx}.linkLabel`, value: item.linkLabel || '' })}
+                                    </div>
+                                    ${renderAttachmentsField(`customSections.${sIdx}.items.${iIdx}.attachments`, item.attachments)}
+                                  </div>
+                                </details>
+                              `
+                              )
+                              .join('')}
+                          </div>
+                        </div>
+                      </details>
+                    `
+                    )
+                    .join('')
+            }
           </div>
         </div>
       `;
@@ -662,6 +844,46 @@ export function openCmsEditor({ getData, getPublishedData, onUpdate, onClose }) 
       el.addEventListener(el.tagName === 'SELECT' ? 'change' : 'input', handler);
     });
 
+    // Checkbox bindings (e.g., showInNav)
+    root.querySelectorAll('[data-checkbox-path]').forEach((el) => {
+      el.addEventListener('change', () => {
+        setAtPath(draft, el.getAttribute('data-checkbox-path'), Boolean(el.checked));
+        syncLivePreview(true);
+      });
+    });
+
+    // Multi-file image & PDF attachment uploads across all sections
+    root.querySelectorAll('[data-upload-attachments]').forEach((input) => {
+      input.addEventListener('change', async (e) => {
+        const files = Array.from(e.target.files || []);
+        if (!files.length) return;
+        const listPath = input.getAttribute('data-upload-attachments');
+        const list = ensureArrayAtPath(draft, listPath);
+
+        for (const file of files) {
+          const isPdf = file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf');
+          const { dataUrl, base64 } = await readFileAsBase64(file);
+          const safeName = `${Date.now()}-${Math.random().toString(36).slice(2, 6)}-${sanitizeFileName(file.name)}`;
+          const uploadId = `up_${safeName}`;
+          pendingUploads.files[uploadId] = {
+            fileName: file.name,
+            repoPath: `public/uploads/${safeName}`,
+            publicUrl: `/uploads/${safeName}`,
+            base64,
+          };
+          list.push({
+            type: isPdf ? 'pdf' : 'image',
+            name: file.name,
+            caption: isPdf ? file.name.replace(/\.pdf$/i, '') : '',
+            url: dataUrl,
+            _uploadId: uploadId,
+          });
+        }
+        syncLivePreview(true);
+        renderPanel();
+      });
+    });
+
     // File uploads: Portrait & Resume
     root.querySelector('#cms-upload-portrait')?.addEventListener('change', async (e) => {
       const file = e.target.files?.[0];
@@ -762,7 +984,48 @@ export function openCmsEditor({ getData, getPublishedData, onUpdate, onClose }) 
             description: 'Details about this certification or milestone.',
             link: null,
             linkLabel: null,
+            attachments: [],
           });
+        } else if (action === 'add-custom-section') {
+          if (!Array.isArray(draft.customSections)) draft.customSections = [];
+          const num = 6 + draft.customSections.length;
+          const heading = 'New Section';
+          draft.customSections.push({
+            id: slugify(`${heading}-${Date.now().toString(36).slice(-4)}`),
+            eyebrow: `0${num} / Custom`,
+            heading,
+            navLabel: heading,
+            subheading: 'Add a short introduction or gallery description.',
+            layout: 'cards',
+            showInNav: true,
+            attachments: [],
+            items: [
+              {
+                tag: 'Featured',
+                title: 'First Entry',
+                meta: '2026',
+                description: 'Describe this piece, photo story, publication, or note.',
+                link: null,
+                linkLabel: null,
+                attachments: [],
+              },
+            ],
+          });
+        } else if (action === 'add-custom-item') {
+          const sIdx = Number(btn.getAttribute('data-section-index'));
+          const sec = draft.customSections?.[sIdx];
+          if (sec) {
+            if (!Array.isArray(sec.items)) sec.items = [];
+            sec.items.push({
+              tag: 'Item',
+              title: 'New Item',
+              meta: '2026',
+              description: 'Details here.',
+              link: null,
+              linkLabel: null,
+              attachments: [],
+            });
+          }
         }
 
         syncLivePreview(true);
@@ -809,6 +1072,7 @@ export function openCmsEditor({ getData, getPublishedData, onUpdate, onClose }) 
         pendingUploads.resumeBase64 = null;
         pendingUploads.portraitName = '';
         pendingUploads.resumeName = '';
+        pendingUploads.files = {};
         localStorage.removeItem(DRAFT_KEY);
         onUpdate(structuredClone(draft));
         statusKind = 'success';
@@ -857,6 +1121,7 @@ export function openCmsEditor({ getData, getPublishedData, onUpdate, onClose }) 
       pendingUploads.resumeBase64 = null;
       pendingUploads.portraitName = '';
       pendingUploads.resumeName = '';
+      pendingUploads.files = {};
       onUpdate(structuredClone(draft));
       statusKind = 'info';
       statusMsg = 'Draft reset to currently published content.';

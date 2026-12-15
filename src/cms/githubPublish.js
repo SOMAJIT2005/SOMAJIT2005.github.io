@@ -90,8 +90,26 @@ async function putFile({ owner, repo, branch, token, path, base64Content, messag
   return res.json();
 }
 
+function collectAttachmentUploads(node, stagedFiles, uploadsToRun) {
+  if (!node || typeof node !== 'object') return;
+  if (Array.isArray(node)) {
+    for (const item of node) collectAttachmentUploads(item, stagedFiles, uploadsToRun);
+    return;
+  }
+  if (node._uploadId && stagedFiles[node._uploadId]) {
+    const staged = stagedFiles[node._uploadId];
+    uploadsToRun.push({ attachment: node, staged });
+    return;
+  }
+  for (const val of Object.values(node)) {
+    if (val && typeof val === 'object') {
+      collectAttachmentUploads(val, stagedFiles, uploadsToRun);
+    }
+  }
+}
+
 /**
- * Publishes portfolio JSON + any staged binary uploads (portrait / resume) to GitHub.
+ * Publishes portfolio JSON + any staged binary uploads (portrait / resume / section images & PDFs) to GitHub.
  */
 export async function publishToGitHub({ config, content, pendingUploads = {}, onProgress }) {
   const owner = (config.owner || '').trim();
@@ -137,7 +155,28 @@ export async function publishToGitHub({ config, content, pendingUploads = {}, on
     publishedContent.person.customResumePdf = true;
   }
 
-  // 3. Commit public/content.json
+  // 3. Upload any staged section images & PDFs still referenced in publishedContent
+  const stagedFiles = pendingUploads.files || {};
+  const uploadsToRun = [];
+  collectAttachmentUploads(publishedContent, stagedFiles, uploadsToRun);
+
+  for (let i = 0; i < uploadsToRun.length; i++) {
+    const { attachment, staged } = uploadsToRun[i];
+    onProgress?.(`Uploading file ${i + 1}/${uploadsToRun.length}: ${staged.fileName}...`);
+    await putFile({
+      owner,
+      repo,
+      branch,
+      token,
+      path: staged.repoPath,
+      base64Content: staged.base64,
+      message: `cms: upload ${staged.fileName} (${stamp})`,
+    });
+    attachment.url = staged.publicUrl;
+    delete attachment._uploadId;
+  }
+
+  // 4. Commit public/content.json
   onProgress?.('Publishing content.json to GitHub...');
   const jsonText = JSON.stringify(publishedContent, null, 2) + '\n';
   await putFile({

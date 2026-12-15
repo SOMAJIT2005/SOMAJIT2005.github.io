@@ -30,8 +30,88 @@ const icons = {
   monogram: `<svg class="w-10 h-10" viewBox="0 0 44 44" fill="none" aria-hidden="true"><path d="M11 6h14l8 16-8 16H11l4-8h7l4-8-4-8h-7l-4-8Z" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/><path d="M17 15h-7l-4 7 4 7h7" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
 };
 
+function getNavItems() {
+  const base = Array.isArray(currentData.nav) ? currentData.nav : [];
+  const custom = (currentData.customSections || [])
+    .filter((sec) => sec && sec.showInNav && sec.id)
+    .map((sec) => ({ id: sec.id, label: sec.navLabel || sec.heading || 'Section' }));
+  const contactIdx = base.findIndex((i) => i.id === 'contact');
+  if (contactIdx === -1) return [...base, ...custom];
+  return [...base.slice(0, contactIdx), ...custom, ...base.slice(contactIdx)];
+}
+
+function renderAttachments(attachments, { large = false } = {}) {
+  const list = Array.isArray(attachments) ? attachments.filter((a) => a && a.url) : [];
+  if (!list.length) return '';
+
+  const images = list.filter((a) => a.type === 'image');
+  const pdfs = list.filter((a) => a.type === 'pdf');
+
+  return `
+    <div class="space-y-2.5 mt-4">
+      ${
+        images.length
+          ? `<div class="grid ${large ? 'grid-cols-2 sm:grid-cols-3 gap-3' : images.length === 1 ? 'grid-cols-1' : 'grid-cols-2 gap-2'}">
+              ${images
+                .map(
+                  (img) => `
+                  <button
+                    type="button"
+                    class="attachment-img-btn group relative overflow-hidden rounded-lg border cursor-pointer text-left p-0 bg-transparent"
+                    style="border-color: var(--border);"
+                    data-lightbox-src="${escapeHtml(img.url)}"
+                    data-lightbox-caption="${escapeHtml(img.caption || img.name || '')}"
+                    aria-label="View image ${escapeHtml(img.caption || img.name || 'attachment')}"
+                  >
+                    <img
+                      src="${escapeHtml(img.url)}"
+                      alt="${escapeHtml(img.caption || img.name || 'Portfolio image')}"
+                      loading="lazy"
+                      class="w-full ${large ? 'h-44' : 'h-32'} object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                    />
+                    ${
+                      img.caption
+                        ? `<span class="block px-2.5 py-1.5 text-[11px] truncate" style="color: var(--text-secondary); background-color: var(--bg-elevated);">${escapeHtml(img.caption)}</span>`
+                        : ''
+                    }
+                  </button>
+                `
+                )
+                .join('')}
+            </div>`
+          : ''
+      }
+      ${
+        pdfs.length
+          ? `<div class="flex flex-wrap gap-2">
+              ${pdfs
+                .map(
+                  (pdf) => `
+                  <a
+                    href="${escapeHtml(pdf.url)}"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    download="${escapeHtml(pdf.name || 'document.pdf')}"
+                    class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md border text-xs font-mono-meta transition-colors hover:opacity-90"
+                    style="border-color: var(--accent-border); background-color: var(--accent-soft); color: var(--accent); text-decoration: none;"
+                  >
+                    ${icons.file}
+                    <span class="truncate max-w-[200px]">${escapeHtml(pdf.caption || pdf.name || 'Document.pdf')}</span>
+                    ${icons.arrowUpRight}
+                  </a>
+                `
+                )
+                .join('')}
+            </div>`
+          : ''
+      }
+    </div>
+  `;
+}
+
 function renderHeader() {
-  const { person, nav } = currentData;
+  const { person } = currentData;
+  const nav = getNavItems();
   return `
     <header
       id="sticky-header"
@@ -260,6 +340,7 @@ function renderAbout() {
       <div class="grid md:grid-cols-12 gap-10 md:gap-12 items-start">
         <div class="md:col-span-7 space-y-5 text-base leading-relaxed reveal" style="color: var(--text-secondary);">
           ${about.paragraphs.map((p) => `<p>${escapeHtml(p)}</p>`).join('')}
+          ${renderAttachments(about.attachments, { large: true })}
         </div>
 
         <aside class="md:col-span-5 space-y-6 reveal" style="--reveal-delay: 100ms;">
@@ -342,6 +423,7 @@ function renderProjectCard(project, index) {
             )
             .join('')}
         </ul>
+        ${renderAttachments(project.attachments)}
       </div>
 
       <div class="space-y-4 pt-4 hairline-t">
@@ -473,6 +555,7 @@ function renderExperience() {
                     )
                     .join('')}
                 </div>
+                ${renderAttachments(item.attachments)}
               </div>
             </article>
           `
@@ -527,6 +610,7 @@ function renderSkills() {
           )
           .join('')}
       </div>
+      ${renderAttachments(skills.attachments, { large: true })}
     </section>
   `;
 }
@@ -564,6 +648,7 @@ function renderAchievements() {
                 <p class="text-sm leading-relaxed" style="color: var(--text-secondary);">
                   ${escapeHtml(item.description)}
                 </p>
+                ${renderAttachments(item.attachments)}
               </div>
               ${
                 item.link
@@ -581,6 +666,112 @@ function renderAchievements() {
       </div>
     </section>
   `;
+}
+
+function renderCustomSections() {
+  const sections = Array.isArray(currentData.customSections) ? currentData.customSections : [];
+  if (!sections.length) return '';
+
+  return sections
+    .map((sec) => {
+      const items = Array.isArray(sec.items) ? sec.items : [];
+      const layout = sec.layout || 'cards';
+
+      let body = '';
+      if (layout === 'list') {
+        body = `
+          <div class="divide-y" style="border-color: var(--border);">
+            ${items
+              .map(
+                (item, idx) => `
+                <article class="py-7 first:pt-0 grid md:grid-cols-12 gap-3 md:gap-8 reveal"
+                         style="${idx > 0 ? 'border-top: 1px solid var(--border);' : ''} --reveal-delay: ${(idx % 3) * 50}ms;">
+                  <div class="md:col-span-4 space-y-1">
+                    ${item.tag ? `<p class="font-mono-meta text-xs" style="color: var(--accent);">${escapeHtml(item.tag)}</p>` : ''}
+                    ${item.meta ? `<p class="font-mono-meta text-[11px] uppercase tracking-wider" style="color: var(--text-muted);">${escapeHtml(item.meta)}</p>` : ''}
+                  </div>
+                  <div class="md:col-span-8">
+                    ${item.title ? `<h3 class="text-base sm:text-lg font-semibold mb-2" style="color: var(--text);">${escapeHtml(item.title)}</h3>` : ''}
+                    ${item.description ? `<p class="text-sm leading-relaxed whitespace-pre-line" style="color: var(--text-secondary);">${escapeHtml(item.description)}</p>` : ''}
+                    ${renderAttachments(item.attachments, { large: true })}
+                    ${
+                      item.link
+                        ? `<div class="mt-3 text-xs font-medium"><a href="${escapeHtml(item.link)}" target="_blank" rel="noopener noreferrer" class="editorial-link">${escapeHtml(item.linkLabel || 'Explore')} ${icons.arrowUpRight}</a></div>`
+                        : ''
+                    }
+                  </div>
+                </article>
+              `
+              )
+              .join('')}
+          </div>
+        `;
+      } else if (layout === 'prose') {
+        body = `
+          <div class="space-y-8 max-w-3xl">
+            ${items
+              .map(
+                (item, idx) => `
+                <article class="surface-card rounded-xl p-6 sm:p-8 reveal" style="--reveal-delay: ${(idx % 3) * 60}ms;">
+                  ${item.tag ? `<p class="font-mono-meta text-[11px] uppercase tracking-wider mb-2" style="color: var(--accent);">${escapeHtml(item.tag)}</p>` : ''}
+                  ${item.title ? `<h3 class="font-serif-editorial text-2xl sm:text-3xl mb-1" style="color: var(--text);">${escapeHtml(item.title)}</h3>` : ''}
+                  ${item.meta ? `<p class="font-mono-meta text-[11px] mb-4" style="color: var(--text-muted);">${escapeHtml(item.meta)}</p>` : ''}
+                  ${item.description ? `<p class="text-sm sm:text-base leading-relaxed whitespace-pre-line" style="color: var(--text-secondary);">${escapeHtml(item.description)}</p>` : ''}
+                  ${renderAttachments(item.attachments, { large: true })}
+                  ${
+                    item.link
+                      ? `<div class="pt-4 mt-4 hairline-t text-xs font-medium"><a href="${escapeHtml(item.link)}" target="_blank" rel="noopener noreferrer" class="editorial-link">${escapeHtml(item.linkLabel || 'Read more')} ${icons.arrowUpRight}</a></div>`
+                      : ''
+                  }
+                </article>
+              `
+              )
+              .join('')}
+          </div>
+        `;
+      } else {
+        body = `
+          <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-5">
+            ${items
+              .map(
+                (item, idx) => `
+                <article class="surface-card surface-card-interactive rounded-xl p-6 flex flex-col justify-between gap-4 reveal"
+                         style="--reveal-delay: ${(idx % 3) * 60}ms;">
+                  <div>
+                    ${item.tag ? `<span class="inline-block font-mono-meta text-[11px] uppercase tracking-wider mb-2.5" style="color: var(--accent);">${escapeHtml(item.tag)}</span>` : ''}
+                    ${item.title ? `<h3 class="text-base font-semibold mb-1" style="color: var(--text);">${escapeHtml(item.title)}</h3>` : ''}
+                    ${item.meta ? `<p class="font-mono-meta text-[11px] mb-3" style="color: var(--text-muted);">${escapeHtml(item.meta)}</p>` : ''}
+                    ${item.description ? `<p class="text-sm leading-relaxed whitespace-pre-line" style="color: var(--text-secondary);">${escapeHtml(item.description)}</p>` : ''}
+                    ${renderAttachments(item.attachments)}
+                  </div>
+                  ${
+                    item.link
+                      ? `<div class="pt-3 hairline-t text-xs font-medium"><a href="${escapeHtml(item.link)}" target="_blank" rel="noopener noreferrer" class="editorial-link">${escapeHtml(item.linkLabel || 'Explore')} ${icons.arrowUpRight}</a></div>`
+                      : ''
+                  }
+                </article>
+              `
+              )
+              .join('')}
+          </div>
+        `;
+      }
+
+      return `
+        <section id="${escapeHtml(sec.id || 'custom-section')}" class="max-w-5xl mx-auto px-6 py-20 md:py-28 hairline-t">
+          <div class="reveal mb-12">
+            ${sec.eyebrow ? `<p class="font-mono-meta text-xs uppercase tracking-[0.16em] mb-3" style="color: var(--accent);">${escapeHtml(sec.eyebrow)}</p>` : ''}
+            <h2 class="font-serif-editorial text-3xl sm:text-4xl md:text-5xl leading-tight mb-3">
+              ${escapeHtml(sec.heading || 'Custom Section')}
+            </h2>
+            ${sec.subheading ? `<p class="text-sm sm:text-base max-w-xl" style="color: var(--text-secondary);">${escapeHtml(sec.subheading)}</p>` : ''}
+            ${renderAttachments(sec.attachments, { large: true })}
+          </div>
+          ${body}
+        </section>
+      `;
+    })
+    .join('');
 }
 
 function renderContact() {
@@ -811,7 +1002,7 @@ function initScrollRevealAndNav() {
 
   // Active nav highlighting
   const navLinks = document.querySelectorAll('[data-nav-id]');
-  const sections = currentData.nav
+  const sections = getNavItems()
     .map((item) => document.getElementById(item.id))
     .filter(Boolean);
 
@@ -833,6 +1024,43 @@ function initScrollRevealAndNav() {
   }
 }
 
+function initLightbox() {
+  document.querySelectorAll('[data-lightbox-src]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const src = btn.getAttribute('data-lightbox-src');
+      const caption = btn.getAttribute('data-lightbox-caption') || '';
+      if (!src) return;
+
+      document.getElementById('sd-lightbox')?.remove();
+      const overlay = document.createElement('div');
+      overlay.id = 'sd-lightbox';
+      overlay.className = 'lightbox-overlay';
+      overlay.setAttribute('role', 'dialog');
+      overlay.setAttribute('aria-modal', 'true');
+      overlay.innerHTML = `
+        <button type="button" class="lightbox-close" aria-label="Close image">✕</button>
+        <figure class="lightbox-figure">
+          <img src="${escapeHtml(src)}" alt="${escapeHtml(caption || 'Preview')}" class="lightbox-img" />
+          ${caption ? `<figcaption class="lightbox-caption">${escapeHtml(caption)}</figcaption>` : ''}
+        </figure>
+      `;
+
+      const close = () => {
+        overlay.remove();
+        window.removeEventListener('keydown', onKey);
+      };
+      const onKey = (e) => {
+        if (e.key === 'Escape') close();
+      };
+      overlay.addEventListener('click', (e) => {
+        if (e.target === overlay || e.target.closest('.lightbox-close')) close();
+      });
+      window.addEventListener('keydown', onKey);
+      document.body.appendChild(overlay);
+    });
+  });
+}
+
 function renderApp({ immediateReveal = false } = {}) {
   document.title = currentData.meta.title;
   const metaDesc = document.querySelector('meta[name="description"]');
@@ -852,6 +1080,7 @@ function renderApp({ immediateReveal = false } = {}) {
       ${renderExperience()}
       ${renderSkills()}
       ${renderAchievements()}
+      ${renderCustomSections()}
       ${renderContact()}
     </main>
     ${renderFooter()}
@@ -871,6 +1100,7 @@ function renderApp({ immediateReveal = false } = {}) {
   initProjectFilters();
   initCopyEmail();
   initScrollRevealAndNav();
+  initLightbox();
 }
 
 async function launchCms() {

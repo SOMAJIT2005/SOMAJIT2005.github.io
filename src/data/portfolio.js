@@ -408,6 +408,8 @@ export const portfolio = {
     ],
   },
 
+  customSections: [],
+
   contact: {
     eyebrow: '06 / Contact',
     heading: 'Let’s build something meaningful.',
