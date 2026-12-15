@@ -621,6 +621,7 @@ function renderContact() {
 
           <a
             href="${escapeHtml(person.resumeUrl)}"
+            download="Somajit-Deb-Resume.pdf"
             target="_blank"
             rel="noopener noreferrer"
             class="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-medium border transition-colors"
