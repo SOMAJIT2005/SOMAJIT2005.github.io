@@ -121,9 +121,9 @@ export async function publishToGitHub({ config, content, pendingUploads = {}, on
     publishedContent.person.portraitUrl = `/portrait.jpg?v=${Date.now()}`;
   }
 
-  // 2. Upload new resume PDF if user uploaded one
+  // 2. Upload custom resume PDF if user uploaded one manually
   if (pendingUploads.resumeBase64) {
-    onProgress?.('Uploading resume PDF...');
+    onProgress?.('Uploading custom resume PDF...');
     await putFile({
       owner,
       repo,
@@ -131,9 +131,10 @@ export async function publishToGitHub({ config, content, pendingUploads = {}, on
       token,
       path: 'public/resume.pdf',
       base64Content: pendingUploads.resumeBase64,
-      message: `cms: update resume (${stamp})`,
+      message: `cms: update custom resume (${stamp})`,
     });
     publishedContent.person.resumeUrl = '/resume.pdf';
+    publishedContent.person.customResumePdf = true;
   }
 
   // 3. Commit public/content.json

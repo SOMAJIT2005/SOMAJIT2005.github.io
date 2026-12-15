@@ -177,10 +177,10 @@ export function openCmsEditor({ getData, getPublishedData, onUpdate, onClose }) 
             ${fieldInput({ label: 'Portrait URL (or uploaded)', path: 'person.portraitUrl', value: d.person.portraitUrl })}
             <div class="mt-2">
               <label class="cms-upload-btn">
-                Upload Resume PDF
+                Upload Custom Resume PDF (Optional)
                 <input type="file" accept="application/pdf" id="cms-upload-resume" class="hidden" />
               </label>
-              <p class="cms-hint mt-1">${pendingUploads.resumeName ? `Staged: ${esc(pendingUploads.resumeName)} (will upload to public/resume.pdf on Publish)` : 'Uploads directly to public/resume.pdf when you click Publish Live.'}</p>
+              <p class="cms-hint mt-1">${pendingUploads.resumeName ? `Staged custom PDF: ${esc(pendingUploads.resumeName)} (overrides auto-generated resume on Publish)` : 'By default, resume.pdf is auto-generated from your live portfolio content on every Publish. Upload a PDF only if you want a custom override.'}</p>
             </div>
             ${fieldInput({ label: 'Resume URL', path: 'person.resumeUrl', value: d.person.resumeUrl })}
           </div>
