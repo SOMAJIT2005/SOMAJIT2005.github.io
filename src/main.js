@@ -67,7 +67,7 @@ function renderAttachments(attachments, { large = false } = {}) {
                       src="${escapeHtml(img.url)}"
                       alt="${escapeHtml(img.caption || img.name || 'Portfolio image')}"
                       loading="lazy"
-                      class="w-full ${large ? 'h-44' : 'h-32'} object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                      class="w-full ${large ? 'h-44' : 'h-32'} object-cover transition-opacity duration-200 group-hover:opacity-90"
                     />
                     ${
                       img.caption
@@ -206,7 +206,7 @@ function renderHero() {
           <a href="#projects" class="text-[#e6e2dc] hover:text-white transition-colors" style="text-decoration: none;">Portfolio</a>
           <a
             href="#contact"
-            class="px-5 py-2 rounded-full text-xs font-bold uppercase tracking-wider bg-[#f7f4ef] text-[#0b0b0a] hover:bg-[#e5a558] transition-colors"
+            class="px-5 py-2 rounded-full text-xs font-bold bg-[#f7f4ef] text-[#0b0b0a] hover:bg-[#e5a558] transition-colors"
             style="text-decoration: none;"
           >
             Contact me
@@ -233,7 +233,7 @@ function renderHero() {
           </button>
           <a
             href="#contact"
-            class="px-4 py-1.5 rounded-full text-xs font-semibold uppercase tracking-wider bg-[#f3efea] text-[#0b0b0a]"
+            class="px-4 py-1.5 rounded-full text-xs font-semibold bg-[#f3efea] text-[#0b0b0a]"
             style="text-decoration: none;"
           >
             Contact
@@ -259,7 +259,7 @@ function renderHero() {
             ${escapeHtml(person.greeting)}
           </p>
 
-          <h1 class="hero-stagger text-5xl sm:text-6xl lg:text-[4.4rem] font-extrabold tracking-tight leading-[1.04] text-[#090908] mb-3.5" style="--delay: 140ms;">
+          <h1 class="hero-stagger text-5xl sm:text-6xl lg:text-[4.4rem] font-bold tracking-tight leading-[1.04] text-[#090908] mb-3.5" style="--delay: 140ms;">
             ${escapeHtml(person.name)}
           </h1>
 
@@ -304,7 +304,7 @@ function renderHero() {
             </a>
           </div>
 
-          <p class="hero-stagger font-mono-meta text-[11px] uppercase tracking-[0.14em] text-[#5e5b56]" style="--delay: 370ms;">
+          <p class="hero-stagger font-mono-meta text-xs text-[#5e5b56]" style="--delay: 370ms;">
             Khulna University · CSE 3.1 · “${escapeHtml(person.motto)}”
           </p>
         </div>
@@ -329,7 +329,7 @@ function renderAbout() {
   return `
     <section id="about" class="max-w-5xl mx-auto px-6 py-20 md:py-28 hairline-t">
       <div class="reveal mb-12">
-        <p class="font-mono-meta text-xs uppercase tracking-[0.16em] mb-3" style="color: var(--accent);">
+        <p class="font-mono-meta text-xs mb-3" style="color: var(--accent);">
           ${escapeHtml(about.eyebrow)}
         </p>
         <h2 class="font-serif-editorial text-3xl sm:text-4xl md:text-5xl leading-tight max-w-2xl">
@@ -351,7 +351,7 @@ function renderAbout() {
                   (fact, idx) => `
                   <div class="${idx === 0 ? 'pb-3.5' : idx === about.facts.length - 1 ? 'pt-3.5' : 'py-3.5'} flex flex-col gap-0.5"
                        style="${idx > 0 ? 'border-top: 1px solid var(--border);' : ''}">
-                    <dt class="font-mono-meta text-[11px] uppercase tracking-wider" style="color: var(--text-muted);">
+                    <dt class="font-mono-meta text-[11px]" style="color: var(--text-muted);">
                       ${escapeHtml(fact.label)}
                     </dt>
                     <dd class="text-sm font-medium" style="color: var(--text);">
@@ -467,7 +467,7 @@ function renderProjects() {
     <section id="projects" class="max-w-5xl mx-auto px-6 py-20 md:py-28 hairline-t">
       <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10 reveal">
         <div>
-          <p class="font-mono-meta text-xs uppercase tracking-[0.16em] mb-3" style="color: var(--accent);">
+          <p class="font-mono-meta text-xs mb-3" style="color: var(--accent);">
             ${escapeHtml(projects.eyebrow)}
           </p>
           <h2 class="font-serif-editorial text-3xl sm:text-4xl md:text-5xl leading-tight mb-3">
@@ -513,7 +513,7 @@ function renderExperience() {
   return `
     <section id="experience" class="max-w-5xl mx-auto px-6 py-20 md:py-28 hairline-t">
       <div class="reveal mb-12">
-        <p class="font-mono-meta text-xs uppercase tracking-[0.16em] mb-3" style="color: var(--accent);">
+        <p class="font-mono-meta text-xs mb-3" style="color: var(--accent);">
           ${escapeHtml(experience.eyebrow)}
         </p>
         <h2 class="font-serif-editorial text-3xl sm:text-4xl md:text-5xl leading-tight">
@@ -529,7 +529,7 @@ function renderExperience() {
                      style="${idx > 0 ? 'border-top: 1px solid var(--border);' : ''} --reveal-delay: ${(idx % 3) * 50}ms;">
               <div class="md:col-span-4 space-y-1">
                 <p class="font-mono-meta text-xs" style="color: var(--accent);">${escapeHtml(item.period)}</p>
-                <p class="font-mono-meta text-[11px] uppercase tracking-wider" style="color: var(--text-muted);">
+                <p class="font-mono-meta text-[11px]" style="color: var(--text-muted);">
                   ${escapeHtml(item.type)} · ${escapeHtml(item.location)}
                 </p>
               </div>
@@ -571,7 +571,7 @@ function renderSkills() {
   return `
     <section id="skills" class="max-w-5xl mx-auto px-6 py-20 md:py-28 hairline-t">
       <div class="reveal mb-12">
-        <p class="font-mono-meta text-xs uppercase tracking-[0.16em] mb-3" style="color: var(--accent);">
+        <p class="font-mono-meta text-xs mb-3" style="color: var(--accent);">
           ${escapeHtml(skills.eyebrow)}
         </p>
         <h2 class="font-serif-editorial text-3xl sm:text-4xl md:text-5xl leading-tight mb-3">
@@ -620,7 +620,7 @@ function renderAchievements() {
   return `
     <section id="achievements" class="max-w-5xl mx-auto px-6 py-20 md:py-28 hairline-t">
       <div class="reveal mb-12">
-        <p class="font-mono-meta text-xs uppercase tracking-[0.16em] mb-3" style="color: var(--accent);">
+        <p class="font-mono-meta text-xs mb-3" style="color: var(--accent);">
           ${escapeHtml(achievements.eyebrow)}
         </p>
         <h2 class="font-serif-editorial text-3xl sm:text-4xl md:text-5xl leading-tight">
@@ -635,7 +635,7 @@ function renderAchievements() {
             <article class="surface-card surface-card-interactive rounded-xl p-6 flex flex-col justify-between gap-4 reveal"
                      style="--reveal-delay: ${(idx % 3) * 60}ms;">
               <div>
-                <span class="inline-block font-mono-meta text-[11px] uppercase tracking-wider mb-3"
+                <span class="inline-block font-mono-meta text-[11px] mb-3"
                       style="color: var(--accent);">
                   ${escapeHtml(item.tag)}
                 </span>
@@ -688,7 +688,7 @@ function renderCustomSections() {
                          style="${idx > 0 ? 'border-top: 1px solid var(--border);' : ''} --reveal-delay: ${(idx % 3) * 50}ms;">
                   <div class="md:col-span-4 space-y-1">
                     ${item.tag ? `<p class="font-mono-meta text-xs" style="color: var(--accent);">${escapeHtml(item.tag)}</p>` : ''}
-                    ${item.meta ? `<p class="font-mono-meta text-[11px] uppercase tracking-wider" style="color: var(--text-muted);">${escapeHtml(item.meta)}</p>` : ''}
+                    ${item.meta ? `<p class="font-mono-meta text-[11px]" style="color: var(--text-muted);">${escapeHtml(item.meta)}</p>` : ''}
                   </div>
                   <div class="md:col-span-8">
                     ${item.title ? `<h3 class="text-base sm:text-lg font-semibold mb-2" style="color: var(--text);">${escapeHtml(item.title)}</h3>` : ''}
@@ -713,7 +713,7 @@ function renderCustomSections() {
               .map(
                 (item, idx) => `
                 <article class="surface-card rounded-xl p-6 sm:p-8 reveal" style="--reveal-delay: ${(idx % 3) * 60}ms;">
-                  ${item.tag ? `<p class="font-mono-meta text-[11px] uppercase tracking-wider mb-2" style="color: var(--accent);">${escapeHtml(item.tag)}</p>` : ''}
+                  ${item.tag ? `<p class="font-mono-meta text-[11px] mb-2" style="color: var(--accent);">${escapeHtml(item.tag)}</p>` : ''}
                   ${item.title ? `<h3 class="font-serif-editorial text-2xl sm:text-3xl mb-1" style="color: var(--text);">${escapeHtml(item.title)}</h3>` : ''}
                   ${item.meta ? `<p class="font-mono-meta text-[11px] mb-4" style="color: var(--text-muted);">${escapeHtml(item.meta)}</p>` : ''}
                   ${item.description ? `<p class="text-sm sm:text-base leading-relaxed whitespace-pre-line" style="color: var(--text-secondary);">${escapeHtml(item.description)}</p>` : ''}
@@ -738,7 +738,7 @@ function renderCustomSections() {
                 <article class="surface-card surface-card-interactive rounded-xl p-6 flex flex-col justify-between gap-4 reveal"
                          style="--reveal-delay: ${(idx % 3) * 60}ms;">
                   <div>
-                    ${item.tag ? `<span class="inline-block font-mono-meta text-[11px] uppercase tracking-wider mb-2.5" style="color: var(--accent);">${escapeHtml(item.tag)}</span>` : ''}
+                    ${item.tag ? `<span class="inline-block font-mono-meta text-[11px] mb-2.5" style="color: var(--accent);">${escapeHtml(item.tag)}</span>` : ''}
                     ${item.title ? `<h3 class="text-base font-semibold mb-1" style="color: var(--text);">${escapeHtml(item.title)}</h3>` : ''}
                     ${item.meta ? `<p class="font-mono-meta text-[11px] mb-3" style="color: var(--text-muted);">${escapeHtml(item.meta)}</p>` : ''}
                     ${item.description ? `<p class="text-sm leading-relaxed whitespace-pre-line" style="color: var(--text-secondary);">${escapeHtml(item.description)}</p>` : ''}
@@ -760,7 +760,7 @@ function renderCustomSections() {
       return `
         <section id="${escapeHtml(sec.id || 'custom-section')}" class="max-w-5xl mx-auto px-6 py-20 md:py-28 hairline-t">
           <div class="reveal mb-12">
-            ${sec.eyebrow ? `<p class="font-mono-meta text-xs uppercase tracking-[0.16em] mb-3" style="color: var(--accent);">${escapeHtml(sec.eyebrow)}</p>` : ''}
+            ${sec.eyebrow ? `<p class="font-mono-meta text-xs mb-3" style="color: var(--accent);">${escapeHtml(sec.eyebrow)}</p>` : ''}
             <h2 class="font-serif-editorial text-3xl sm:text-4xl md:text-5xl leading-tight mb-3">
               ${escapeHtml(sec.heading || 'Custom Section')}
             </h2>
@@ -779,7 +779,7 @@ function renderContact() {
   return `
     <section id="contact" class="max-w-5xl mx-auto px-6 py-20 md:py-28 hairline-t">
       <div class="surface-card rounded-2xl p-8 sm:p-12 reveal">
-        <p class="font-mono-meta text-xs uppercase tracking-[0.16em] mb-3" style="color: var(--accent);">
+        <p class="font-mono-meta text-xs mb-3" style="color: var(--accent);">
           ${escapeHtml(contact.eyebrow)}
         </p>
         <h2 class="font-serif-editorial text-4xl sm:text-5xl leading-tight mb-4 max-w-2xl">
@@ -968,7 +968,7 @@ function initCopyEmail() {
 
     if (copied && iconSlot && labelSlot) {
       iconSlot.innerHTML = icons.check;
-      labelSlot.textContent = 'Email copied!';
+      labelSlot.textContent = 'Email copied';
       if (status) status.textContent = `${email} copied to clipboard.`;
       clearTimeout(resetTimer);
       resetTimer = setTimeout(() => {

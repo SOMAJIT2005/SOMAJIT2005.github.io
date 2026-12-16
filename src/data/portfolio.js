@@ -64,7 +64,7 @@ export const portfolio = {
 
   about: {
     eyebrow: '01 / About',
-    heading: 'Engineering with clarity, curiosity, and craft.',
+    heading: 'Engineering with clarity, curiosity, and craft',
     paragraphs: [
       'I am a Computer Science and Engineering undergraduate at Khulna University, currently in my 3.1 semester (3rd Year, 1st Semester). My work spans desktop applications, database-driven systems, full-stack web platforms, AI-assisted tools, and competitive programming.',
       'I enjoy working across the full lifecycle of a system—from analyzing a real workflow and modeling clean relational schemas to writing modular code, refining distraction-free interfaces, and reducing setup friction for end users.',
@@ -94,7 +94,7 @@ export const portfolio = {
 
   projects: {
     eyebrow: '02 / Selected Projects',
-    heading: 'Systems, tools, and experiments.',
+    heading: 'Systems, tools, and experiments',
     subheading:
       'A curated look at software I have built, refactored, and explored—labeled honestly by current stage.',
     filters: ['All', 'Systems & Desktop', 'AI & Full-Stack', 'Web & Civic'],
@@ -189,7 +189,7 @@ export const portfolio = {
           'A custom-built web portal and lightweight content management system for a Khulna University club, enabling non-technical administrators to manage notices, member lifecycles, and archives.',
         highlights: [
           'Handles notices, committee/media archives, member cards, and student-to-alumni transitions',
-          'Designed for effortless updates by non-technical club coordinators',
+          'Lets non-technical club coordinators publish updates without touching code',
         ],
         stack: ['PHP', 'MySQL', 'JavaScript', 'HTML/CSS', 'Cloudflare Tunnel'],
         repo: 'https://github.com/SOMAJIT2005/bhoirobi',
@@ -248,7 +248,7 @@ export const portfolio = {
 
   experience: {
     eyebrow: '03 / Experience & Education',
-    heading: 'Academic path, teaching, and community work.',
+    heading: 'Academic path, teaching, and community work',
     items: [
       {
         period: 'Nov 2024 — Present',
@@ -315,7 +315,7 @@ export const portfolio = {
 
   skills: {
     eyebrow: '04 / Skills & Stack',
-    heading: 'Tools I build with and learn through.',
+    heading: 'Tools I build with and learn through',
     subheading:
       'Grouped by domain and honest context—no arbitrary percentage bars.',
     groups: [
@@ -349,7 +349,7 @@ export const portfolio = {
 
   achievements: {
     eyebrow: '05 / Certifications, Highlights & Creative Pursuits',
-    heading: 'Credentials and beyond the codebase.',
+    heading: 'Credentials and beyond the codebase',
     items: [
       {
         tag: 'Expo & Innovation',
@@ -412,7 +412,7 @@ export const portfolio = {
 
   contact: {
     eyebrow: '06 / Contact',
-    heading: 'Let’s build something meaningful.',
+    heading: 'Get in touch',
     subheading:
       'Whether you are hiring for software engineering internships, collaborating on an open-source or AI project, or want to talk technology, photography, or music—my inbox is open.',
   },

@@ -162,6 +162,7 @@ function renderAttachmentsField(listPath, attachments) {
                       <input
                         type="text"
                         class="cms-input py-1 text-[11px]"
+                        aria-label="Attachment caption or label"
                         data-path="${esc(listPath)}.${idx}.caption"
                         value="${esc(att.caption || '')}"
                         placeholder="${esc(att.name || 'Caption or label...')}"
@@ -752,7 +753,7 @@ export function openCmsEditor({ getData, getPublishedData, onUpdate, onClose }) 
     root.innerHTML = `
       <div class="cms-header">
         <div>
-          <p class="font-mono-meta text-[10px] uppercase tracking-[0.16em]" style="color: #d99b52;">Portfolio CMS</p>
+          <p class="font-mono-meta text-[11px]" style="color: #d99b52;">Portfolio CMS</p>
           <h2 class="text-sm font-semibold text-[#f3efea]">Live Content Editor</h2>
         </div>
         <div class="flex items-center gap-1.5">
