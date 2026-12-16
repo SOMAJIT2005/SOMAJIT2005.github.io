@@ -124,7 +124,7 @@ function renderHeader() {
           <span class="hidden sm:inline text-sm font-medium" style="color: var(--text-secondary);">${escapeHtml(person.name)}</span>
         </a>
 
-        <nav aria-label="Primary" class="hidden md:flex items-center gap-7 text-sm">
+        <nav aria-label="Primary" class="hidden md:flex items-center gap-7 text-sm font-semibold">
           ${nav
             .map(
               (item) => `
@@ -200,13 +200,13 @@ function renderHero() {
           ${icons.monogram}
         </a>
 
-        <nav aria-label="Hero navigation" class="hidden md:flex items-center gap-6 lg:gap-8 text-sm font-medium">
-          <a href="#about" class="text-[#d6d2cc] hover:text-white transition-colors" style="text-decoration: none;">About me</a>
-          <a href="#skills" class="text-[#d6d2cc] hover:text-white transition-colors" style="text-decoration: none;">Skills</a>
-          <a href="#projects" class="text-[#d6d2cc] hover:text-white transition-colors" style="text-decoration: none;">Portfolio</a>
+        <nav aria-label="Hero navigation" class="hidden md:flex items-center gap-6 lg:gap-8 text-sm font-semibold">
+          <a href="#about" class="text-[#e6e2dc] hover:text-white transition-colors" style="text-decoration: none;">About me</a>
+          <a href="#skills" class="text-[#e6e2dc] hover:text-white transition-colors" style="text-decoration: none;">Skills</a>
+          <a href="#projects" class="text-[#e6e2dc] hover:text-white transition-colors" style="text-decoration: none;">Portfolio</a>
           <a
             href="#contact"
-            class="px-5 py-2 rounded-full text-xs font-semibold uppercase tracking-wider bg-[#f3efea] text-[#0b0b0a] hover:bg-[#d99b52] transition-colors"
+            class="px-5 py-2 rounded-full text-xs font-bold uppercase tracking-wider bg-[#f7f4ef] text-[#0b0b0a] hover:bg-[#e5a558] transition-colors"
             style="text-decoration: none;"
           >
             Contact me
@@ -255,15 +255,15 @@ function renderHero() {
       <div class="relative z-10 flex-1 w-full max-w-7xl mx-auto md:px-10 lg:px-14 grid md:grid-cols-12 items-center">
         <!-- Left Content Column -->
         <div class="md:col-span-6 px-6 py-12 md:px-0 md:py-16 bg-[#dcdad7] md:bg-transparent">
-          <p class="hero-stagger text-xl sm:text-2xl font-semibold text-[#151514] mb-3" style="--delay: 60ms;">
+          <p class="hero-stagger text-xl sm:text-2xl font-bold text-[#141413] mb-3" style="--delay: 60ms;">
             ${escapeHtml(person.greeting)}
           </p>
 
-          <h1 class="hero-stagger text-5xl sm:text-6xl lg:text-[4.25rem] font-bold tracking-tight leading-[1.06] text-[#0a0a09] mb-3" style="--delay: 140ms;">
+          <h1 class="hero-stagger text-5xl sm:text-6xl lg:text-[4.4rem] font-extrabold tracking-tight leading-[1.04] text-[#090908] mb-3.5" style="--delay: 140ms;">
             ${escapeHtml(person.name)}
           </h1>
 
-          <p class="hero-stagger text-sm sm:text-base font-medium text-[#64615b] mb-9 max-w-md" style="--delay: 220ms;">
+          <p class="hero-stagger text-sm sm:text-base font-semibold text-[#4e4b46] mb-9 max-w-md" style="--delay: 220ms;">
             ${escapeHtml(person.role)}
           </p>
 
@@ -392,10 +392,10 @@ function renderProjectCard(project, index) {
       <div>
         <div class="flex items-start justify-between gap-3 mb-3">
           <div>
-            <h3 class="text-lg font-semibold tracking-tight" style="color: var(--text);">
+            <h3 class="text-xl font-bold tracking-tight" style="color: var(--text);">
               ${escapeHtml(project.title)}
             </h3>
-            <p class="text-xs mt-0.5" style="color: var(--text-muted);">
+            <p class="text-xs font-medium mt-0.5" style="color: var(--text-muted);">
               ${escapeHtml(project.subtitle)}
             </p>
           </div>
@@ -534,10 +534,10 @@ function renderExperience() {
                 </p>
               </div>
               <div class="md:col-span-8">
-                <h3 class="text-base sm:text-lg font-semibold" style="color: var(--text);">
+                <h3 class="text-base sm:text-lg font-bold" style="color: var(--text);">
                   ${escapeHtml(item.title)}
                 </h3>
-                <p class="text-sm font-medium mb-2.5" style="color: var(--text-secondary);">
+                <p class="text-sm font-semibold mb-2.5" style="color: var(--text-secondary);">
                   ${escapeHtml(item.organization)}
                 </p>
                 <p class="text-sm leading-relaxed mb-3.5" style="color: var(--text-secondary);">
@@ -588,8 +588,8 @@ function renderSkills() {
             (group, idx) => `
             <div class="surface-card rounded-xl p-6 reveal" style="--reveal-delay: ${(idx % 3) * 60}ms;">
               <div class="mb-4">
-                <h3 class="text-base font-semibold" style="color: var(--text);">${escapeHtml(group.title)}</h3>
-                <p class="font-mono-meta text-[11px] mt-0.5" style="color: var(--accent);">
+                <h3 class="text-base font-bold" style="color: var(--text);">${escapeHtml(group.title)}</h3>
+                <p class="font-mono-meta text-[11px] font-semibold mt-0.5" style="color: var(--accent);">
                   ${escapeHtml(group.context)}
                 </p>
               </div>
@@ -597,8 +597,8 @@ function renderSkills() {
                 ${group.items
                   .map(
                     (skill) => `
-                    <li class="text-xs px-2.5 py-1 rounded-md border"
-                        style="border-color: var(--border); color: var(--text-secondary);">
+                    <li class="text-xs font-medium px-2.5 py-1 rounded-md border"
+                        style="border-color: var(--border); color: var(--text);">
                       ${escapeHtml(skill)}
                     </li>
                   `
@@ -639,7 +639,7 @@ function renderAchievements() {
                       style="color: var(--accent);">
                   ${escapeHtml(item.tag)}
                 </span>
-                <h3 class="text-base font-semibold mb-1" style="color: var(--text);">
+                <h3 class="text-base font-bold mb-1" style="color: var(--text);">
                   ${escapeHtml(item.title)}
                 </h3>
                 <p class="font-mono-meta text-[11px] mb-3" style="color: var(--text-muted);">
